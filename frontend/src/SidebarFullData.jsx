@@ -1,77 +1,52 @@
 import * as React from "react";
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import Checkbox from "@mui/material/Checkbox";
-import FormControlLabel from "@mui/material/FormControlLabel";
+import { Typography, Radio, FormControlLabel } from "@mui/material";
 import { CenterMap } from "./CenterMap";
 
-const TOPIC = ["A", "B", "C", "D", "E"];
+const TOPIC = [
+  "Unterschied Erwachsene / Kinder",
+  "Gehrichtungen",
+  "Durchschnitt der Passanten pro Wetterbedingung",
+];
 
-export const SidebarFullData = ({setFilter}) => {
-  const [topics, setTopics] = React.useState(
-    Object.fromEntries(TOPIC.map((t) => [t, false])),
-  );
+export const SidebarFullData = ({ setFilter }) => {
+  const [topic, setTopic] = React.useState(TOPIC[0]);
 
-  const valuesTopics = Object.values(topics);
-  const allCheckedTopics = valuesTopics.every(Boolean);
-  const someCheckedTopics = valuesTopics.some(Boolean);
-
-  const handleChangeTopics = (event) => {
-    const { name, checked } = event.target;
-    setTopics((prev) => ({ ...prev, [name]: checked }));
-  };
-
-  const handleAllTopics = (event) => {
-    setTopics(Object.fromEntries(TOPIC.map((t) => [t, event.target.checked])));
+  const handleChangeTopic = (event) => {
+    setTopic(event.target.name);
   };
 
   React.useEffect(() => {
-      setFilter((prev) => ({
+    setFilter((prev) => ({
       ...prev,
-      topics: Object.keys(topics).filter((t) => topics[t]),
+      topics: [topic],
     }));
-    }, [topics, setFilter]);
+  }, [topic, setFilter]);
 
   return (
     <aside className="sidebar">
       <h2>Filter</h2>
 
-      <Box className="filter-box">
-        <Typography className="filter-title">Themas</Typography>
+      <div className="filter-box themen-auswahl">
+        <Typography className="filter-title">Themenauswahl</Typography>
 
-        <Box className="filter-column">
+        {TOPIC.map((t) => (
           <FormControlLabel
-            label="Alle / Keine"
+            key={t}
+            label={t}
             control={
-              <Checkbox
+              <Radio
                 size="small"
-                checked={allCheckedTopics}
-                indeterminate={someCheckedTopics && !allCheckedTopics}
-                onChange={handleAllTopics}
+                name={t}
+                checked={topic === t}
+                onChange={handleChangeTopic}
               />
             }
           />
-          <Box className="filter-children">
-            {TOPIC.map((topic) => (
-              <FormControlLabel
-                key={topic}
-                label={topic}
-                control={
-                  <Checkbox
-                    size="small"
-                    name={topic}
-                    checked={topics[topic]}
-                    onChange={handleChangeTopics}
-                  />
-                }
-              />
-            ))}
-          </Box>
-        </Box>
-      </Box>
-      <br/>
+        ))}
+      </div>
+      <br />
       <Typography className="filter-title">Zoneauswahl</Typography>
-      <CenterMap setFilter={setFilter}/>
+      <CenterMap setFilter={setFilter} />
     </aside>
   );
 };

@@ -1,11 +1,7 @@
 import * as React from "react";
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import Checkbox from "@mui/material/Checkbox";
-import FormControlLabel from "@mui/material/FormControlLabel";
+import { Typography, Checkbox, FormControlLabel } from "@mui/material";
 import { CenterMap } from "./CenterMap";
 
-const YEARS = ["2021", "2022", "2023", "2024", "2025"];
 const DAYS = [
   "Montag",
   "Dienstag",
@@ -16,29 +12,14 @@ const DAYS = [
   "Sonntag",
 ];
 
-export const SidebarQuestion = ({setFilter}) => {
-  const [years, setYears] = React.useState(
-    Object.fromEntries(YEARS.map((y) => [y, false])),
-  );
+export const SidebarQuestion = ({ setFilter }) => {
   const [days, setDays] = React.useState(
-    Object.fromEntries(DAYS.map((d) => [d, false])),
+    Object.fromEntries(DAYS.map((d) => [d, true])),
   );
 
-  const valuesYears = Object.values(years);
-  const allCheckedYears = valuesYears.every(Boolean);
-  const someCheckedYears = valuesYears.some(Boolean);
   const valuesDays = Object.values(days);
   const allCheckedDays = valuesDays.every(Boolean);
   const someCheckedDays = valuesDays.some(Boolean);
-
-  const handleChangeYears = (event) => {
-    const { name, checked } = event.target;
-    setYears((prev) => ({ ...prev, [name]: checked }));
-  };
-
-  const handleAllYears = (event) => {
-    setYears(Object.fromEntries(YEARS.map((y) => [y, event.target.checked])));
-  };
 
   const handleChangeDays = (event) => {
     const { name, checked } = event.target;
@@ -51,87 +32,48 @@ export const SidebarQuestion = ({setFilter}) => {
 
   React.useEffect(() => {
     setFilter((prev) => ({
-    ...prev,
-    years: Object.keys(years).filter((y) => years[y]),
-    days: Object.keys(days).filter((d) => days[d]),
-  }));
-  }, [years, days, setFilter]);
+      ...prev,
+      days: Object.keys(days).filter((d) => days[d]),
+    }));
+  }, [days, setFilter]);
 
   return (
     <aside className="sidebar">
       <h2>Filter</h2>
 
-      <Box className="filter-box">
-        <Typography className="filter-title">Zeitraum</Typography>
-
-        <Box className="filter-columns">
-          <Box className="filter-column">
-            <Typography className="filter-subtitle">Jahr</Typography>
-
+      <div className="filter-box">
+        <Typography className="filter-title">Verwendete Wochentage</Typography>
+        <FormControlLabel
+          label="Alle / Keine"
+          control={
+            <Checkbox
+              size="small"
+              checked={allCheckedDays}
+              indeterminate={someCheckedDays && !allCheckedDays}
+              onChange={handleAllDays}
+            />
+          }
+        />
+        <div className="filter-children">
+          {DAYS.map((day) => (
             <FormControlLabel
-              label="Alle / Keine"
+              key={day}
+              label={day}
               control={
                 <Checkbox
                   size="small"
-                  checked={allCheckedYears}
-                  indeterminate={someCheckedYears && !allCheckedYears}
-                  onChange={handleAllYears}
+                  name={day}
+                  checked={days[day]}
+                  onChange={handleChangeDays}
                 />
               }
             />
-          <Box className="filter-children">
-            {YEARS.map((year) => (
-              <FormControlLabel
-                key={year}
-                label={year}
-                control={
-                  <Checkbox
-                    size="small"
-                    name={year}
-                    checked={years[year]}
-                    onChange={handleChangeYears}
-                  />
-                }
-              />
-            ))}
-          </Box>
-          </Box>
-          <Box className="filter-column">
-            <Typography className="filter-subtitle">Wochentag</Typography>
-
-            <FormControlLabel
-              label="Alle / Keine"
-              control={
-                <Checkbox
-                  size="small"
-                  checked={allCheckedDays}
-                  indeterminate={someCheckedDays && !allCheckedDays}
-                  onChange={handleAllDays}
-                />
-              }
-            />
-          <Box className="filter-children">
-            {DAYS.map((day) => (
-              <FormControlLabel
-                key={day}
-                label={day}
-                control={
-                  <Checkbox
-                    size="small"
-                    name={day}
-                    checked={days[day]}
-                    onChange={handleChangeDays}
-                  />
-                }
-              />
-            ))}
-          </Box>
-          </Box>
-        </Box>
-      </Box>
-      <br/>
+          ))}
+        </div>
+      </div>
+      <br />
       <Typography className="filter-title">Zoneauswahl</Typography>
-      <CenterMap setFilter={setFilter}/>
+      <CenterMap setFilter={setFilter} />
     </aside>
   );
 };
