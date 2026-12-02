@@ -1,6 +1,6 @@
 import * as React from "react";
-import { Typography, Radio, FormControlLabel } from "@mui/material";
-import { CenterMap } from "./CenterMap";
+import { Typography, Radio, FormControlLabel, Button } from "@mui/material";
+import { CenterMap, ALLE_IDS } from "./CenterMap";
 
 const TOPIC = [
   "Unterschied Erwachsene / Kinder",
@@ -8,7 +8,7 @@ const TOPIC = [
   "Durchschnitt der Passanten pro Wetterbedingung",
 ];
 
-export const SidebarFullData = ({ setFilter }) => {
+export const SidebarFullData = ({ filter, setFilter }) => {
   const [topic, setTopic] = React.useState(TOPIC[0]);
 
   const handleChangeTopic = (event) => {
@@ -39,14 +39,21 @@ export const SidebarFullData = ({ setFilter }) => {
                 name={t}
                 checked={topic === t}
                 onChange={handleChangeTopic}
+                sx={{color: "#000", "&.Mui-checked": { color: "var(--accent)" },}}
               />
             }
           />
         ))}
       </div>
       <br />
-      <Typography className="filter-title">Zoneauswahl</Typography>
-      <CenterMap setFilter={setFilter} />
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <Typography className="filter-title">Zonenauswahl</Typography>
+          <Button size="small" disabled={filter.zones.length === ALLE_IDS.length}
+                  onClick={() => setFilter((prev) => ({ ...prev, zones: ALLE_IDS }))} sx={{ color: 'var(--accent)' }}>
+          Alle wählen
+          </Button>
+      </div>
+      <CenterMap selected={filter.zones} setSelected={(zones) => setFilter((prev) => ({ ...prev, zones }))}/>
     </aside>
   );
 };

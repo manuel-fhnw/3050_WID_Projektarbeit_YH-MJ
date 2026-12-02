@@ -1,6 +1,6 @@
 import * as React from "react";
-import { Typography, Checkbox, FormControlLabel } from "@mui/material";
-import { CenterMap } from "./CenterMap";
+import { Typography, Checkbox, FormControlLabel, Button } from "@mui/material";
+import { CenterMap, ALLE_IDS } from "./CenterMap";
 
 const DAYS = [
   "Montag",
@@ -12,7 +12,7 @@ const DAYS = [
   "Sonntag",
 ];
 
-export const SidebarQuestion = ({ setFilter }) => {
+export const SidebarQuestion = ({ filter, setFilter }) => {
   const [days, setDays] = React.useState(
     Object.fromEntries(DAYS.map((d) => [d, true])),
   );
@@ -51,6 +51,7 @@ export const SidebarQuestion = ({ setFilter }) => {
               checked={allCheckedDays}
               indeterminate={someCheckedDays && !allCheckedDays}
               onChange={handleAllDays}
+              sx={{color: "#000", "&.Mui-checked": { color: "var(--accent)" }, "&.MuiCheckbox-indeterminate": { color: "var(--accent)" },}}
             />
           }
         />
@@ -65,6 +66,7 @@ export const SidebarQuestion = ({ setFilter }) => {
                   name={day}
                   checked={days[day]}
                   onChange={handleChangeDays}
+                  sx={{color: "#000", "&.Mui-checked": { color: "var(--accent)" },}}
                 />
               }
             />
@@ -72,8 +74,14 @@ export const SidebarQuestion = ({ setFilter }) => {
         </div>
       </div>
       <br />
-      <Typography className="filter-title">Zoneauswahl</Typography>
-      <CenterMap setFilter={setFilter} />
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <Typography className="filter-title">Zonenauswahl</Typography>
+          <Button size="small" disabled={filter.zones.length === ALLE_IDS.length}
+                  onClick={() => setFilter((prev) => ({ ...prev, zones: ALLE_IDS }))} sx={{ color: 'var(--accent)' }}>
+          Alle wählen
+          </Button>
+      </div>
+      <CenterMap selected={filter.zones} setSelected={(zones) => setFilter((prev) => ({ ...prev, zones }))}/>
     </aside>
   );
 };

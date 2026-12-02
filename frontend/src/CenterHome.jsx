@@ -1,4 +1,4 @@
-import { CenterMap } from './CenterMap'
+import { CenterMap, ALLE_IDS } from "./CenterMap";
 
 export const CenterHome = ({ setPage }) => (
   <div className="centerhome">
@@ -51,7 +51,7 @@ export const CenterHome = ({ setPage }) => (
 
     <div className="homemap">
       <h2>Die Messgebiete</h2>
-      <CenterMap width="100%" height="75vh" selectable={false} />
+      <CenterMap selected={ALLE_IDS} width="100%" height="75vh" selectable={false} />
     </div>
   </div>
 )
