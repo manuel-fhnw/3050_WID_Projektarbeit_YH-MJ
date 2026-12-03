@@ -77,7 +77,7 @@ export const SidebarQuestion = ({ filter, setFilter }) => {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <Typography className="filter-title">Zonenauswahl</Typography>
           <Button size="small" disabled={filter.zones.length === ALLE_IDS.length}
-                  onClick={() => setFilter((prev) => ({ ...prev, zones: ALLE_IDS }))} sx={{ color: 'var(--accent)' }}>
+                  onClick={() => setFilter((prev) => ({ ...prev, zones: ALLE_IDS }))} sx={{ color: "#000" }}>
           Alle wählen
           </Button>
       </div>
