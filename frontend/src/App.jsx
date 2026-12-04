@@ -17,12 +17,7 @@ function App() {
     localStorage.setItem("page", page);
   }, [page]);
 
-  const [filter, setFilter] = useState({
-    years: [],
-    days: [],
-    zones: ALLE_IDS,
-    topics: [],
-  });
+  const [filter, setFilter] = useState({years: [], days: [], zones: ALLE_IDS, topics: [],});
 
   return (
     <div className="app">
