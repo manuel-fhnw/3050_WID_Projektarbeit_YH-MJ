@@ -1,5 +1,6 @@
-
-
+import { useEffect, useState } from "react";
+import { VegaChart } from "./VegaChart";
+import daten from "./data/test_backend.json";
 
 export const CenterQuestion = ({filter}) => (
   <div className="center">
