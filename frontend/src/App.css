@@ -142,6 +142,27 @@ main {
   flex-direction: column;
 }
 
+.center {
+  display: block;
+  min-width: 0;
+}
+
+.charts,
+.question-text{
+  width: 100%;
+  min-width: 0;
+}
+
+.charts .vega-embed {
+  max-width: 100%;
+}
+
+.charts .vega-embed > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 footer {
   min-height: 50px;
   border-top: 1px solid grey;
