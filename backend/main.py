@@ -4,22 +4,11 @@ from fastapi import FastAPI, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 
-DAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag",
-        "Freitag", "Samstag", "Sonntag"]
+DAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
 
-LOCATION_FIELDS = {
-    331: "avg_nord",
-    329: "avg_mitte",
-    330: "avg_sued",
-    670: "avg_linthe",
-}
+LOCATION_FIELDS = {331: "avg_nord", 329: "avg_mitte", 330: "avg_sued", 670: "avg_linthe",}
 
-LOCATION_NAMES = {
-    331: "Nord",
-    329: "Mitte",
-    330: "Süd",
-    670: "Lintheschergasse",
-}
+LOCATION_NAMES = {331: "Nord", 329: "Mitte", 330: "Süd", 670: "Lintheschergasse",}
 
 YEAR_DOMAIN = [2021, 2022, 2023, 2024, 2025]
 YEAR_COLORS = ["#e41a1c", "#377eb8", "#4daf4a", "#984ea3", "#ff7f00"]
@@ -52,7 +41,7 @@ app.add_middleware(
 
 @app.get("/api/spec/fragestellung")
 def spec_fragestellung():
-    brush = alt.selection_interval(name="stundenbereich",encodings=["x"],)
+    brush = alt.selection_interval(name="stundenbereich", encodings=["x"],)
     klick = alt.selection_point(name="jahr", fields=["year"], bind="legend", on="click", clear="dblclick", resolve="union",)
 
     basis = alt.Chart(alt.NamedData(name="passanten"))
@@ -89,11 +78,7 @@ def spec_fragestellung():
             color=alt.Color("year:O", title="Jahr", scale=alt.Scale(domain=YEAR_DOMAIN, range=YEAR_COLORS),),
             tooltip=[
                 alt.Tooltip("year:O", title="Jahr"),
-                alt.Tooltip(
-                    "passanten_zeitfenster:Q",
-                    title="Passanten",
-                    format=".1f",
-                ),
+                alt.Tooltip("passanten_zeitfenster:Q", title="Passanten", format=".1f",),
             ],
         )
         .add_params(klick)
