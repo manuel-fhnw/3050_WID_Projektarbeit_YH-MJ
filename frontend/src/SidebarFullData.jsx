@@ -2,14 +2,16 @@ import * as React from "react";
 import { Typography, Radio, FormControlLabel, Button } from "@mui/material";
 import { CenterMap, ALLE_IDS } from "./CenterMap";
 
-const TOPIC = [
-  "Unterschied Erwachsene / Kinder",
-  "Gehrichtungen",
-  "Durchschnitt der Passanten pro Wetterbedingung",
+export const TOPIC = [
+  { key: "alter", label: "Unterschied Erwachsene / Kinderer" },
+  { key: "gehrichtung", label: "Gehrichtung" },
+  { key: "wetter", label: "Wetterbedingungen im Jahresverlauf" },
 ];
 
 export const SidebarFullData = ({ filter, setFilter }) => {
   const [topic, setTopic] = React.useState(TOPIC[0]);
+
+  const zonenAus = topic === "wetter";
 
   const handleChangeTopic = (event) => {
     setTopic(event.target.name);
@@ -39,21 +41,50 @@ export const SidebarFullData = ({ filter, setFilter }) => {
                 name={t}
                 checked={topic === t}
                 onChange={handleChangeTopic}
-                sx={{color: "#000", "&.Mui-checked": { color: "var(--accent)" },}}
+                sx={{
+                  color: "#000",
+                  "&.Mui-checked": { color: "var(--accent)" },
+                }}
               />
             }
           />
         ))}
       </div>
       <br />
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <Typography className="filter-title">Zonenauswahl</Typography>
-          <Button size="small" disabled={filter.zones.length === ALLE_IDS.length}
-                  onClick={() => setFilter((prev) => ({ ...prev, zones: ALLE_IDS }))} sx={{ color: "#000" }}>
-          Alle wählen
+
+      <div
+        className={`zonenauswahl ${zonenAus ? "deaktiviert" : ""}`}
+        aria-disabled={zonenAus}
+      >
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <Typography className="filter-title">Zonenauswahl</Typography>
+          <Button
+            size="small"
+            disabled={filter.zones.length === ALLE_IDS.length}
+            onClick={() => setFilter((prev) => ({ ...prev, zones: ALLE_IDS }))}
+            sx={{ color: "#000" }}
+          >
+            Alle wählen
           </Button>
+        </div>
+        <CenterMap
+          selected={filter.zones}
+          setSelected={(zones) => setFilter((prev) => ({ ...prev, zones }))}
+        />
       </div>
-      <CenterMap selected={filter.zones} setSelected={(zones) => setFilter((prev) => ({ ...prev, zones }))}/>
+
+      {zonenAus && (
+        <p className="hinweis">
+          Die Wetterdaten gelten für die ganze Bahnhofstrasse. Die Zonenauswahl
+          hat hier keinen Einfluss.
+        </p>
+      )}
     </aside>
   );
 };
