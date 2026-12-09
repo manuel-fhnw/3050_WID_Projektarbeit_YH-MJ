@@ -6,8 +6,6 @@ from fastapi.middleware.cors import CORSMiddleware
 
 DAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
 
-LOCATION_FIELDS = {331: "avg_nord", 329: "avg_mitte", 330: "avg_sued", 670: "avg_linthe",}
-
 LOCATION_NAMES = {331: "Nord", 329: "Mitte", 330: "Süd", 670: "Lintheschergasse",}
 
 YEAR_DOMAIN = [2021, 2022, 2023, 2024, 2025]
@@ -35,8 +33,7 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET"],
 )
 
 @app.get("/api/spec/fragestellung")
@@ -47,7 +44,7 @@ def spec_fragestellung():
     basis = alt.Chart(alt.NamedData(name="passanten"))
 
     punkte = (
-        basis.mark_point()
+        basis.mark_point(cursor="pointer")
         .encode(
             opacity=alt.condition(brush & klick, alt.value(1), alt.value(0.15)),
             x=alt.X("stunde:Q", title="Uhrzeit"),
@@ -70,7 +67,7 @@ def spec_fragestellung():
             passanten_zeitfenster="sum(avg_all)",
             groupby=["year"],
         )
-        .mark_bar()
+        .mark_bar(cursor="pointer")
         .encode(
             opacity=alt.condition(klick, alt.value(1), alt.value(0.1)),
             x=alt.X("year:O", title="Jahr"),
@@ -85,7 +82,7 @@ def spec_fragestellung():
         .properties(width=300, height=400)
     )
 
-    return alt.hconcat(punkte, balken, spacing=75).configure_axis(labelFontSize=14, titleFontSize=16).configure_legend(labelFontSize=14, titleFontSize=16).to_dict()
+    return alt.hconcat(punkte, balken, spacing=75).configure_axis(labelFontSize=14, titleFontSize=16).configure_legend(labelFontSize=14, titleFontSize=16).configure_view(cursor="crosshair").to_dict()
 
 
 @app.get("/api/data/fragestellung")
@@ -101,23 +98,23 @@ def data_fragestellung(days: list[str] = Query(default=[]), zones: list[int] = Q
         d.groupby(["year", "stunde", "location_id"])["pedestrians_count"]
         .mean()
         .unstack("location_id")
-        .rename(columns=LOCATION_FIELDS)
-        .reindex(columns=list(LOCATION_FIELDS.values()))
+        .rename(columns=LOCATION_NAMES)
+        .reindex(columns=list(LOCATION_NAMES.values()))
         .round(1)
     )
 
-    selected_zones = zones or list(LOCATION_FIELDS)
+    selected_zones = zones or list(LOCATION_NAMES)
     selected_fields = [
-        LOCATION_FIELDS[zone]
+        LOCATION_NAMES[zone]
         for zone in selected_zones
-        if zone in LOCATION_FIELDS
+        if zone in LOCATION_NAMES
     ]
     means["avg_all"] = means[selected_fields].sum(axis=1, min_count=1).round(1)
 
     result = means.reset_index()
-    tooltip_zones = [(LOCATION_NAMES[zone], LOCATION_FIELDS[zone])
+    tooltip_zones = [(LOCATION_NAMES[zone], LOCATION_NAMES[zone])
         for zone in selected_zones
-        if zone in LOCATION_FIELDS]
+        if zone in LOCATION_NAMES]
 
     result["tooltip_zones"] = result.apply(lambda row: " | ".join(f"{name}: {row[field]:.1f}"
         for name, field in tooltip_zones
