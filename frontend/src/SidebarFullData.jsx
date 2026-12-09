@@ -2,17 +2,17 @@ import * as React from "react";
 import { Typography, Radio, FormControlLabel, Button } from "@mui/material";
 import { CenterMap, ALLE_IDS } from "./CenterMap";
 
-const TOPIC = [
-  "Unterschied Erwachsene / Kinder",
-  "Gehrichtungen",
-  "Durchschnitt der Passanten pro Wetterbedingung",
+export const TOPIC = [
+  { key: "alter", label: "Unterschied Erwachsene / Kinderer" },
+  { key: "gehrichtung", label: "Gehrichtung" },
+  { key: "wetter", label: "Durchschnitt der Passanten pro Wetterbedingung" },
 ];
 
 export const SidebarFullData = ({ filter, setFilter }) => {
-  const [topic, setTopic] = React.useState(TOPIC[0]);
+  const [topic, setTopic] = React.useState(TOPIC[0].key);
 
   const handleChangeTopic = (event) => {
-    setTopic(event.target.name);
+    setTopic(event.target.value);
   };
 
   React.useEffect(() => {
@@ -31,13 +31,13 @@ export const SidebarFullData = ({ filter, setFilter }) => {
 
         {TOPIC.map((t) => (
           <FormControlLabel
-            key={t}
-            label={t}
+            key={t.key}
+            label={t.label}
             control={
               <Radio
                 size="small"
-                name={t}
-                checked={topic === t}
+                value={t.key}
+                checked={topic === t.key}
                 onChange={handleChangeTopic}
                 sx={{color: "#000", "&.Mui-checked": { color: "var(--accent)" },}}
               />
