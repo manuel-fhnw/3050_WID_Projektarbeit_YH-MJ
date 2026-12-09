@@ -6,14 +6,28 @@ from fastapi.middleware.cors import CORSMiddleware
 
 
 DAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+MONATE = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
 
 LOCATION_NAMES = {331: "Nord", 329: "Mitte", 330: "Süd", 670: "Lintheschergasse",}
 
 YEAR_DOMAIN = [2021, 2022, 2023, 2024, 2025]
 YEAR_COLORS = ["#e41a1c", "#377eb8", "#4daf4a", "#984ea3", "#ff7f00"]
 
+WEATHER_MAP = {
+    "clear-day": "Klar",
+    "clear-night": "Klar",
+    "partly-cloudy-day": "leicht Bewölkt",
+    "partly-cloudy-night": "leicht Bewölkt",
+    "cloudy": "Bewölkt",
+    "wind": "Bewölkt",
+    "rain": "Regen",
+    "sleet": "Schnee",
+    "fog": "Nebel",
+    "snow": "Schnee",
+}
+
 WEATHER_DOMAIN = ["Klar", "leicht Bewölkt", "Bewölkt", "Regen", "Nebel", "Schnee"]
-WEATHER_COLORS = ["#e41a1c", "#377eb8", "#4daf4a", "#984ea3", "#ff7f00", "#ffe600"]
+WEATHER_COLORS = ["#e41a1c", "#377eb8", "#4daf4a", "#984ea3", "#ff7f00", "#ffff33"]
 
 # ---------------------------------------------------------------------------
 # Daten laden und vorbereiten (einmal beim Start)
@@ -23,8 +37,17 @@ df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True)
 
 local = df["timestamp"].dt.tz_convert("Europe/Zurich")
 df["year"] = local.dt.year
+df["month"] = local.dt.month
 df["stunde"] = local.dt.hour
 df["wochentag"] = local.dt.dayofweek.map(dict(enumerate(DAYS)))
+df["datum"] = local.dt.date
+
+roh = df["weather_condition"].astype(str).str.strip().str.lower()
+df["weather_condition"] = roh.map(WEATHER_MAP)
+
+nicht_zugeordnet = sorted(roh[df["weather_condition"].isna()].unique())
+if nicht_zugeordnet:
+    print("Nicht zugeordnete Wetterwerte:", nicht_zugeordnet)
 
 ALLE_TAGE = set(DAYS)
 ALLE_ZONEN = {int(z) for z in df["location_id"].unique()}
@@ -75,7 +98,7 @@ def spec_fragestellung():
         .encode(
             opacity=alt.condition(klick, alt.value(1), alt.value(0.1)),
             x=alt.X("year:O", title="Jahr"),
-            y=alt.Y("passanten_zeitfenster:Q", title="Ø Passanten im Zeitfenster"),
+            y=alt.Y("passanten_zeitfenster:Q", title="Ø Passanten im Zeitfenster", scale=alt.Scale(domain=[0, 160000]),),
             color=alt.Color("year:O", title="Jahr", scale=alt.Scale(domain=YEAR_DOMAIN, range=YEAR_COLORS),),
             tooltip=[
                 alt.Tooltip("year:O", title="Jahr"),
@@ -152,59 +175,96 @@ def data_gehrichtung():
 
 @app.get("/api/spec/wetter")
 def spec_wetter():
-    klick = alt.selection_point(name="monat", fields=["month"], bind="legend", on="click", clear="dblclick", resolve="union",)
-
-    basis = alt.Chart(alt.NamedData(name="fulldata"))
+    klick = alt.selection_point(
+        name="wetter", fields=["weather_condition"],
+        bind="legend", on="click", clear="dblclick",
+    )
 
     punkte_wetter = (
-        basis.mark_point(cursor="pointer")
+        alt.Chart(alt.NamedData(name="fulldata"))
+        .mark_point(cursor="pointer", filled=True, size=120)
         .encode(
-            opacity=alt.condition( klick, alt.value(1), alt.value(0.15)),
-            x=alt.X("monat:Q", title="Monat"),
-            y=alt.Y("avg_all:Q", title="Ø Stunden pro Monat"),
-            color=alt.Color("month:O", title="Monat", scale=alt.Scale(domain=WEATHER_DOMAIN, range=WEATHER_COLORS),legend=alt.Legend(orient="top", direction="horizontal")),
+            x=alt.X(
+                "month:O", title="Monat",
+                axis=alt.Axis(
+                    labelAngle=0,
+                    labelExpr="['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'][datum.value - 1]",
+                ),
+            ),
+            y=alt.Y("avg_stunden:Q", title="Ø Stunden pro Tag"),
+            color=alt.Color(
+                "weather_condition:N", title="Wetter",
+                scale=alt.Scale(domain=WEATHER_DOMAIN, range=WEATHER_COLORS),
+                legend=alt.Legend(orient="top", direction="horizontal"),
+            ),
+            opacity=alt.condition(klick, alt.value(1), alt.value(0.15)),
             tooltip=[
-                alt.Tooltip("month:O", title="Monat"),
-                alt.Tooltip("stunde:Q", title="Stunde"),
-                alt.Tooltip("avg_all:Q", title="Gesamt", format=".1f"),
-                alt.Tooltip("temp_min:O", title="Mindesttemperatur"),
-                alt.Tooltip("temp_max:O", title="Maximaltemperatur")
+                alt.Tooltip("monat:O", title="Monat"),
+                alt.Tooltip("weather_condition:N", title="Wetter"),
+                alt.Tooltip("anzahl_messungen:Q", title="Anzahl Messungen", format=","),
+                alt.Tooltip("temp_min:Q", title="Min. Temperatur (°C)", format=".1f"),
+                alt.Tooltip("temp_max:Q", title="Max. Temperatur (°C)", format=".1f"),
             ],
         )
-        .add_params( klick)
-        .properties(width=700, height=400)
+        .add_params(klick)
+        .properties(width=1050, height=400)
     )
-    return alt.hconcat(punkte_wetter, spacing=75).configure_axis(labelFontSize=14, titleFontSize=16).configure_legend(labelFontSize=14, titleFontSize=16).configure_view(cursor="crosshair").to_dict()
+
+    return (
+        punkte_wetter
+        .configure_axis(labelFontSize=14, titleFontSize=16)
+        .configure_legend(labelFontSize=14, titleFontSize=16)
+        .to_dict()
+    )
 
 @app.get("/api/data/wetter")
 def data_wetter(zones: list[int] = Query(default=[])):
-    d = df.loc[df["collection_type"].eq("measured")].copy()
-
-    if "month" not in d.columns:
-        d["month"] = pd.to_datetime(d["timestamp"]).dt.month
+    d = df.loc[
+        df["collection_type"].eq("measured")
+        & df["weather_condition"].isin(WEATHER_DOMAIN)
+    ].copy()
 
     keys = ["month", "weather_condition"]
 
-    means = (
-        d.groupby(keys + ["location_id"])["pedestrians_count"]
-        .mean()
-        .unstack("location_id")
-        .rename(columns=LOCATION_NAMES)
-        .reindex(columns=list(LOCATION_NAMES.values()))
+    h = d.drop_duplicates("timestamp")
+
+
+    pro_monat = (
+        h.groupby(["year", "month", "weather_condition"])
+        .size()
+        .unstack("weather_condition", fill_value=0)
     )
 
+    tage = h.groupby(["year", "month"])["datum"].nunique()
+
+    stunden = (
+        pro_monat.div(tage, axis=0)
+        .groupby(level="month")
+        .mean()
+        .stack()
+        .rename("avg_stunden")
+    )
+    stunden = stunden[stunden > 0]
+    stunden = stunden.rename("avg_stunden")
+
     selected_zones = zones or list(LOCATION_NAMES)
-    selected_fields = [LOCATION_NAMES[z] for z in selected_zones if z in LOCATION_NAMES]
-    means["avg_all"] = means[selected_fields].sum(axis=1, min_count=1)
+    messungen = (
+        d[d["location_id"].isin(selected_zones)]
+        .groupby(keys)
+        .size()
+        .rename("anzahl_messungen")
+    )
 
     temps = d.groupby("month")["temperature"].agg(temp_min="min", temp_max="max")
 
     result = (
-        means[["avg_all"]]
+        pd.concat([stunden, messungen], axis=1)
         .reset_index()
         .merge(temps.reset_index(), on="month", how="left")
         .round(1)
-        .dropna(subset=["avg_all"])
+        .dropna(subset=["avg_stunden"])
     )
+    result["anzahl_messungen"] = result["anzahl_messungen"].fillna(0).astype(int)
+    result["monat"] = result["month"].map(lambda m: MONATE[m - 1])
 
     return Response(result.to_json(orient="records"), media_type="application/json")

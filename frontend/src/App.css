@@ -133,6 +133,25 @@ a {
   padding-top: 0;
   padding-bottom: 0;
 }
+.zonenauswahl {
+  transition: opacity 0.2s, filter 0.2s;
+}
+
+.zonenauswahl.deaktiviert {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+.zonenauswahl.deaktiviert,
+.zonenauswahl.deaktiviert * {
+  pointer-events: none !important;
+}
+
+.hinweis {
+  font-size: 0.9rem;
+  color: #777;
+  margin-top: 0.5rem;
+}
 
 /* ---------- 6. Hauptbereich und Footer ---------- */
 main {
