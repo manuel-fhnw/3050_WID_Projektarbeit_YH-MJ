@@ -1,12 +1,13 @@
 import altair as alt
 import pandas as pd
+import json
 from fastapi import FastAPI, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 
 
 DAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
-MONATE = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
+MONATE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
 
 LOCATION_NAMES = {331: "Nord", 329: "Mitte", 330: "Süd", 670: "Lintheschergasse",}
 
@@ -63,7 +64,8 @@ app.add_middleware(
     allow_methods=["GET"],
 )
 
-@app.get("/api/spec/fragestellung")
+
+@app.get("/api/spec/question")
 def spec_fragestellung():
     brush = alt.selection_interval(name="stundenbereich", encodings=["x"],)
     klick = alt.selection_point(name="jahr", fields=["year"], bind="legend", on="click", clear="dblclick", resolve="union",)
@@ -112,7 +114,7 @@ def spec_fragestellung():
     return alt.hconcat(punkte, balken, spacing=75).configure_axis(labelFontSize=14, titleFontSize=16).configure_legend(labelFontSize=14, titleFontSize=16).configure_view(cursor="crosshair").to_dict()
 
 
-@app.get("/api/data/fragestellung")
+@app.get("/api/data/question")
 def data_fragestellung(days: list[str] = Query(default=[]), zones: list[int] = Query(default=[]),):
     d = df
 
@@ -130,7 +132,7 @@ def data_fragestellung(days: list[str] = Query(default=[]), zones: list[int] = Q
         .round(1)
     )
 
-    selected_zones = zones or list(LOCATION_NAMES)
+    selected_zones = zones
     selected_fields = [
         LOCATION_NAMES[zone]
         for zone in selected_zones
@@ -147,20 +149,75 @@ def data_fragestellung(days: list[str] = Query(default=[]), zones: list[int] = Q
         for name, field in tooltip_zones
         if pd.notna(row[field])), axis=1,)
     
-    return Response(
-        result.to_json(orient="records"),
-        media_type="application/json",
+    return Response(result.to_json(orient="records"), media_type="application/json",)
+
+
+@app.get("/api/spec/age")
+def spec_age():
+    display_mode = alt.param(name="display_mode", value="Anzahl")
+
+    chart = (
+        alt.Chart(alt.NamedData(name="age_data"))
+        .transform_fold(
+            ["adult_count", "child_count", "adult_share", "child_share"],
+            as_=["metric", "value"],
+        )
+        .transform_calculate(
+            group="indexof(['adult_count', 'adult_share'], datum.metric) >= 0 ? 'Erwachsene' : 'Kinder'",
+            mode="indexof(['adult_count', 'child_count'], datum.metric) >= 0 ? 'Anzahl' : 'Anteil'",
+        )
+        .transform_filter(alt.datum.mode == display_mode)
+        .mark_bar()
+        .encode(
+            x=alt.X("year:O", title="Jahr"),
+            xOffset="group:N",
+            y=alt.Y("value:Q", title="Anzahl oder Anteil (%)"),
+            color=alt.Color("group:N", title="Gruppe"),
+            tooltip=[
+                alt.Tooltip("year:O", title="Jahr"),
+                alt.Tooltip("group:N", title="Altersgruppe"),
+                alt.Tooltip("value:Q", title="Wert", format=",.1f"),]
+        )
+        .add_params(display_mode)
+        .properties(width=230, height=350)
+    )
+
+    return (
+        chart
+        .facet(column=alt.Column("location_name:N", title=None))
+        .configure_axis(labelFontSize=14, titleFontSize=16)
+        .configure_legend(labelFontSize=14, titleFontSize=16)
+        .configure_header(labelFontSize=16, labelFontWeight="bold")
+        .to_dict()
     )
 
 
-@app.get("/api/spec/alter")
-def spec_alter():
-    pass
+@app.get("/api/data/age")
+def data_alter(zones: list[int] = Query(default=[])):
+    selected_zones = zones
 
+    d = df.loc[df["collection_type"].eq("measured")& df["location_id"].isin(selected_zones)].copy()
 
-@app.get("/api/data/alter")
-def data_alter():
-    pass
+    aggregated = (
+        d.groupby(["year", "location_id"], as_index=False)[
+            ["adult_pedestrians_count", "child_pedestrians_count", "pedestrians_count",]
+        ]
+        .sum()
+    )
+
+    denominator = aggregated["pedestrians_count"].where(aggregated["pedestrians_count"] != 0)
+
+    aggregated["adult_portion"] = (aggregated["adult_pedestrians_count"].div(denominator) * 100)
+    aggregated["child_portion"] = (aggregated["child_pedestrians_count"].div(denominator) * 100)
+
+    aggregated = aggregated.rename(columns={
+    "adult_pedestrians_count": "adult_count",
+    "child_pedestrians_count": "child_count",
+    "adult_portion": "adult_share",
+    "child_portion": "child_share",})
+    aggregated["location_name"] = aggregated["location_id"].map(LOCATION_NAMES)
+
+    return Response(aggregated.round(1).to_json(orient="records"), media_type="application/json",)
 
 
 @app.get("/api/spec/gehrichtung")
@@ -173,10 +230,10 @@ def data_gehrichtung():
     pass
 
 
-@app.get("/api/spec/wetter")
+@app.get("/api/spec/weather")
 def spec_wetter():
     klick = alt.selection_point(
-        name="wetter", fields=["weather_condition"],
+        name="weather", fields=["weather_condition"],
         bind="legend", on="click", clear="dblclick",
     )
 
@@ -188,7 +245,7 @@ def spec_wetter():
                 "month:O", title="Monat",
                 axis=alt.Axis(
                     labelAngle=0,
-                    labelExpr="['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'][datum.value - 1]",
+                    labelExpr=f"{json.dumps(MONATE, ensure_ascii=False)}[datum.value - 1]",
                 ),
             ),
             y=alt.Y("avg_stunden:Q", title="Ø Stunden pro Tag"),
@@ -217,7 +274,8 @@ def spec_wetter():
         .to_dict()
     )
 
-@app.get("/api/data/wetter")
+
+@app.get("/api/data/weather")
 def data_wetter(zones: list[int] = Query(default=[])):
     d = df.loc[
         df["collection_type"].eq("measured")

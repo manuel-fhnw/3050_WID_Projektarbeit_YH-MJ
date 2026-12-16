@@ -16,7 +16,7 @@ export const CenterQuestion = ({ filter }) => {
     filter.zones.forEach((zone) => params.append("zones", String(zone)));
 
     const query = params.toString();
-    const url = `${API}/data/fragestellung${query ? `?${query}` : ""}`;
+    const url = `${API}/data/question${query ? `?${query}` : ""}`;
     const controller = new AbortController();
 
     setDataError("");
@@ -37,7 +37,7 @@ export const CenterQuestion = ({ filter }) => {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch(`${API}/spec/fragestellung`, { signal: controller.signal })
+    fetch(`${API}/spec/question`, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
@@ -68,15 +68,12 @@ export const CenterQuestion = ({ filter }) => {
       </selection>
 
       <div className="charts">
-        {(dataError || specError) && (
-      <p role="alert">API-Fehler: {dataError || specError}</p>
-      )}
+        {(dataError || specError) && (<p role="alert">API-Fehler: {dataError || specError}</p>)}
 
-      {spec && rows.length > 0 && (
-        <VegaChart spec={spec} data={rows} name="passanten" />
-      )}
+        {filter.zones.length === 0 ? (<p className="zone-prompt">Bitte Zone auswählen!</p>) : spec?.status === "ok" ? (
+          <p>Spec-API erreichbar: {spec.topic}</p>) : spec && rows.length > 0 ? (
+        <VegaChart spec={spec} data={rows} name="passanten" />) : null}
       </div>
-
     </div>
   );
 };

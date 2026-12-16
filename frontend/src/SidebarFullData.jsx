@@ -3,15 +3,15 @@ import { Typography, Radio, FormControlLabel, Button } from "@mui/material";
 import { CenterMap, ALLE_IDS } from "./CenterMap";
 
 export const TOPIC = [
-  { key: "alter", label: "Unterschied Erwachsene / Kinderer" },
+  { key: "age", label: "Unterschied Erwachsene / Kinderer" },
   { key: "gehrichtung", label: "Gehrichtung" },
-  { key: "wetter", label: "Wetterbedingungen im Jahresverlauf" },
+  { key: "weather", label: "Wetterbedingungen im Jahresverlauf" },
 ];
 
 export const SidebarFullData = ({ filter, setFilter }) => {
   const [topic, setTopic] = React.useState(TOPIC[0].key);
 
-  const zonenAus = topic === "wetter";
+  const zonenAus = topic === "weather";
 
   const handleChangeTopic = (event) => {
     setTopic(event.target.value);

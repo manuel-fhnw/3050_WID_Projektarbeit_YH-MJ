@@ -2,11 +2,14 @@
 import { useEffect, useRef } from "react";
 import embed from "vega-embed";   
 
-export const VegaChart = ({ spec, data, name }) => {
+export const VegaChart = ({ spec, data, name, displayMode }) => {
   const container = useRef(null);  
   const view = useRef(null);        
   const latest = useRef(data);      
-  latest.current = data;            
+  const latestDisplayMode = useRef(displayMode);
+
+  latest.current = data; 
+  latestDisplayMode.current = displayMode;           
 
   // ---------------------------------------------------------------------------
   // Effekt 1: Chart zeichnen. Läuft nur, wenn sich `spec` oder `name` ändern
@@ -25,6 +28,9 @@ export const VegaChart = ({ spec, data, name }) => {
       .then((res) => {
         result = res;
         view.current = res.view;
+
+        if (latestDisplayMode.current) {
+          res.view.signal("display_mode", latestDisplayMode.current).runAsync();}
       });
 
     return () => {
@@ -44,6 +50,12 @@ export const VegaChart = ({ spec, data, name }) => {
         .runAsync();    
     }
   }, [data, name]);
+
+  useEffect(() => {
+    if (view.current && displayMode) {
+      view.current.signal("display_mode", displayMode).runAsync();
+    }
+  }, [displayMode]);
 
   return <div ref={container} style={{ width: "100%" }} />;
 };

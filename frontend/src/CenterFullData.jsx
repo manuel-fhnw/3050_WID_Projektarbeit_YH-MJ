@@ -1,15 +1,20 @@
 import { useEffect, useState } from "react";
 import { VegaChart } from "./VegaChart";
+import { FormControlLabel, Switch } from "@mui/material";
 
 const API = "http://localhost:8000/api";
 
 const TEXTE = {
-  alter: {
+  age: {
     titel: "Unterschied Erwachsene / Kinder",
     frage:
-      "Wie unterscheidet sich die Anzahl erwachsener und minderjähriger Passanten?",
+      "Wie unterscheidet sich die Anteil oder Anzahl erwachsener und minderjähriger Passanten?",
     beschreibung:
-      "Hier steht später die Beschreibung des Diagramms zu Erwachsenen und Kindern.",
+      "Das Diagramm zeigt pro Jahr, wie sich der Anteil zwischen erwachsenen und " +
+      "minderjährigen Passanten verändert hat. Dabei wird jede Zone in einem separaten " +
+      "Diagramm dargestellt. Die Auswahl der Zonen kann über die Sidebar gesteuert werden. " +
+      "Zudem kann die Darstellung des Grahps über den Slider zwischen Anteil und effektiver " +
+      "Anzahl Passanten gewechselt werden.",
   },
   gehrichtung: {
     titel: "Gehrichtung",
@@ -17,7 +22,7 @@ const TEXTE = {
     beschreibung:
       "Hier steht später die Beschreibung des Diagramms zur Gehrichtung.",
   },
-  wetter: {
+  weather: {
     titel: "Durchschnitt der Passanten pro Wetterbedingung",
     frage: "Wie oft tritt welche Wetterbedingung in den einzelnen Monaten auf?",
     beschreibung:
@@ -29,14 +34,20 @@ const TEXTE = {
   },
 };
 
+
 export const CenterFullData = ({ filter }) => {
   const [rows, setRows] = useState([]);
   const [spec, setSpec] = useState(null);
   const [dataError, setDataError] = useState("");
   const [specError, setSpecError] = useState("");
+  const [showShare, setShowShare] = useState(false);
 
-  const topic = filter.topics?.[0] ?? "alter";
+  const [showCount, setShowCount] = useState(false);
+  const displayMode = showCount ? "Anzahl" : "Anteil";
+
+  const topic = filter.topics?.[0] ?? "age";
   const text = TEXTE[topic];
+  const datasetName = topic === "age" ? "age_data" : "fulldata";
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -97,14 +108,26 @@ export const CenterFullData = ({ filter }) => {
       )}
 
       <div className="charts">
-        {(dataError || specError) && (
-          <p role="alert">API-Fehler: {dataError || specError}</p>
+        {topic === "age" && filter.zones.length > 0 && (
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span>Anteil</span>
+              <Switch
+                checked={showCount}
+                onChange={(event) => setShowCount(event.target.checked)}
+                slotProps={{ input: { "aria-label": "Darstellung wählen" } }}
+                sx={{"& .MuiSwitch-switchBase.Mui-checked": {color: "var(--accent)",},
+                    "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": 
+                    {backgroundColor: "var(--accent)", opacity: 1,},
+                  }}
+              />
+            <span>Anzahl</span>
+          </div>
         )}
 
-        {spec?.status === "ok" ? (
-          <p>Spec-API erreichbar: {spec.topic}</p>
-        ) : spec && rows?.length > 0 ? (
-          <VegaChart key={topic} spec={spec} data={rows} name="fulldata" />
+        {topic === "age" && filter.zones.length === 0 ? (
+          <p className="zone-prompt">Bitte Zone auswählen!</p>) : spec?.status === "ok" ? (
+          <p>Spec-API erreichbar: {spec.topic}</p>) : spec && rows.length > 0 ? (
+          <VegaChart key={topic} spec={spec} data={rows} name={datasetName} displayMode={topic === "age" ? displayMode : undefined}/>
         ) : null}
       </div>
     </div>
