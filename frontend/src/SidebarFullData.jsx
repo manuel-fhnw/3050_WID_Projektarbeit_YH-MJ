@@ -4,7 +4,7 @@ import { CenterMap, ALLE_IDS } from "./CenterMap";
 
 export const TOPIC = [
   { key: "alter", label: "Unterschied Erwachsene / Kinderer" },
-  { key: "gehrichtung", label: "Gehrichtung" },
+  { key: "direction", label: "Gehrichtung" },
   { key: "wetter", label: "Wetterbedingungen im Jahresverlauf" },
 ];
 

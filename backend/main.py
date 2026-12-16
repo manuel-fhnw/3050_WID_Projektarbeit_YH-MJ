@@ -13,6 +13,14 @@ LOCATION_NAMES = {331: "Nord", 329: "Mitte", 330: "Süd", 670: "Lintheschergasse
 YEAR_DOMAIN = [2021, 2022, 2023, 2024, 2025]
 YEAR_COLORS = ["#e41a1c", "#377eb8", "#4daf4a", "#984ea3", "#ff7f00"]
 
+DIRECTION_MAP = {
+    "Hauptbahnhof": "Richtung Hauptbahnhof",
+    "Bürkliplatz": "Richtung Bürkliplatz",
+    "Uraniastraße": "Richtung Bürkliplatz",
+}
+DIRECTION_DOMAIN = ["Richtung Hauptbahnhof", "Richtung Bürkliplatz"]
+DIRECTION_COLORS = ["#ff8000", "#377eb8"]
+
 WEATHER_MAP = {
     "clear-day": "Klar",
     "clear-night": "Klar",
@@ -25,7 +33,6 @@ WEATHER_MAP = {
     "fog": "Nebel",
     "snow": "Schnee",
 }
-
 WEATHER_DOMAIN = ["Klar", "leicht Bewölkt", "Bewölkt", "Regen", "Nebel", "Schnee"]
 WEATHER_COLORS = ["#e41a1c", "#377eb8", "#4daf4a", "#984ea3", "#ff7f00", "#ffff33"]
 
@@ -48,6 +55,22 @@ df["weather_condition"] = roh.map(WEATHER_MAP)
 nicht_zugeordnet = sorted(roh[df["weather_condition"].isna()].unique())
 if nicht_zugeordnet:
     print("Nicht zugeordnete Wetterwerte:", nicht_zugeordnet)
+
+ltr_klasse = df["ltr_label"].str.strip().map(DIRECTION_MAP)
+rtl_klasse = df["rtl_label"].str.strip().map(DIRECTION_MAP)
+
+for klasse in DIRECTION_DOMAIN:
+    df[klasse] = (
+        df["ltr_pedestrians_count"].where(ltr_klasse.eq(klasse), 0)
+        + df["rtl_pedestrians_count"].where(rtl_klasse.eq(klasse), 0)
+    )
+
+ohne_klasse = sorted(
+    set(df.loc[ltr_klasse.isna(), "ltr_label"].astype(str))
+    | set(df.loc[rtl_klasse.isna(), "rtl_label"].astype(str))
+)
+if ohne_klasse:
+    print("Nicht zugeordnete Richtungen:", ohne_klasse)
 
 ALLE_TAGE = set(DAYS)
 ALLE_ZONEN = {int(z) for z in df["location_id"].unique()}
@@ -163,14 +186,106 @@ def data_alter():
     pass
 
 
-@app.get("/api/spec/gehrichtung")
-def spec_gehrichtung():
-    pass
+@app.get("/api/spec/direction")
+def spec_direction():
+    klick = alt.selection_point(
+        name="wochentag", fields=["wochentag"],
+        on="click", toggle="true", clear="dblclick",
+    )
+
+    ltr = DIRECTION_DOMAIN[0]
+    farbe = alt.Color(
+        "richtung:N", title="Richtung",
+        scale=alt.Scale(domain=list(DIRECTION_DOMAIN), range=DIRECTION_COLORS),
+        legend=alt.Legend(orient="top", direction="horizontal"),
+    )
+    daten = alt.NamedData(name="fulldata")
+
+    bar_direction = (
+        alt.Chart(daten)
+        .transform_filter(klick)
+        .transform_aggregate(
+            summe="sum(summe)", tage="sum(tage)", groupby=["stunde", "richtung"],
+        )
+        .transform_calculate(
+            anzahl="datum.summe / datum.tage",
+            wert=f"datum.richtung === '{ltr}' ? datum.anzahl : -datum.anzahl",
+        )
+        .mark_bar(cornerRadiusEnd=3)
+        .encode(
+            x=alt.X("stunde:O", title="Uhrzeit", axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("wert:Q", title="Ø Passanten pro Stunde",
+            scale=alt.Scale(domain=[-8000, 8000]),
+            axis=alt.Axis(labelExpr="format(abs(datum.value), ',')")),
+            color=farbe,
+            tooltip=[
+                alt.Tooltip("richtung:N", title="Richtung"),
+                alt.Tooltip("stunde:O", title="Uhr"),
+                alt.Tooltip("anzahl:Q", title="Ø Passanten", format=",.0f"),
+            ],
+        )
+        .properties(width=1050, height=400)
+    )
+
+    days_direction = (
+        alt.Chart(daten)
+        .transform_aggregate(
+            summe="sum(summe)", tage="max(tage)", groupby=["wochentag", "richtung"],
+        )
+        .transform_calculate(anzahl="datum.summe / datum.tage")
+        .mark_bar(cursor="pointer")
+        .encode(
+            x=alt.X("wochentag:N", sort=DAYS, title=None,
+                    axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("anzahl:Q", title="Ø pro Tag"),
+            color=farbe,
+            opacity=alt.condition(klick, alt.value(1), alt.value(0.25)),
+            tooltip=[
+                alt.Tooltip("wochentag:N", title="Wochentag"),
+                alt.Tooltip("richtung:N", title="Richtung"),
+                alt.Tooltip("anzahl:Q", title="Ø pro Tag", format=",.0f"),
+            ],
+        )
+        .add_params(klick)
+        .properties(width=1050, height=130,
+                    title="Wochentage anklicken")
+    )
+
+    return (
+        alt.vconcat(bar_direction, days_direction, spacing=30)
+        .configure_axis(labelFontSize=14, titleFontSize=16)
+        .configure_legend(labelFontSize=14, titleFontSize=16)
+        .to_dict()
+    )
 
 
-@app.get("/api/data/gehrichtung")
-def data_gehrichtung():
-    pass
+@app.get("/api/data/direction")
+def data_direction(zones: list[int] = Query(default=[])):
+    selected_zones = zones or list(LOCATION_NAMES)
+    d = df.loc[
+        df["collection_type"].eq("measured")
+        & df["location_id"].isin(selected_zones)
+    ].copy()
+
+    zeit = pd.to_datetime(d["timestamp"], utc=True).dt.tz_convert("Europe/Zurich")
+    d["datum_lokal"] = zeit.dt.date
+    d["stunde"] = zeit.dt.hour
+    d["wochentag"] = zeit.dt.weekday.map(dict(enumerate(DAYS)))
+
+    # Anzahl erfasster Tage je Wochentag (Nenner für den Durchschnitt)
+    tage = d.groupby("wochentag")["datum_lokal"].nunique().rename("tage")
+
+    result = (
+        d.groupby(["wochentag", "stunde"])[list(DIRECTION_DOMAIN)]
+        .sum()
+        .rename_axis(columns="richtung")
+        .stack()
+        .rename("summe")
+        .reset_index()
+        .merge(tage.reset_index(), on="wochentag", how="left")
+    )
+
+    return Response(result.to_json(orient="records"), media_type="application/json")
 
 
 @app.get("/api/spec/wetter")
