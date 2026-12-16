@@ -16,11 +16,14 @@ const TEXTE = {
       "Zudem kann die Darstellung des Grahps über den Slider zwischen Anteil und effektiver " +
       "Anzahl Passanten gewechselt werden.",
   },
-  gehrichtung: {
+  direction: {
     titel: "Gehrichtung",
     frage: "In welche Richtung bewegen sich die Passanten?",
     beschreibung:
-      "Hier steht später die Beschreibung des Diagramms zur Gehrichtung.",
+      "Das Diagramm zeigt, wie viele Passanten pro Stunde durchschnittlich Richtung " +
+      "Hauptbahnhof (orange, nach oben) und Richtung Bürkliplatz (blau, nach unten) " +
+      "gehen. Unten lassen sich einzelne oder mehrere Wochentage anklicken, ein " +
+      "Doppelklick auf einen Balken zeigt wieder alle Tage.",
   },
   weather: {
     titel: "Durchschnitt der Passanten pro Wetterbedingung",
