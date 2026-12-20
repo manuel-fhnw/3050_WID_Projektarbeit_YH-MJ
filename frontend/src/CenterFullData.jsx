@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { VegaChart } from "./VegaChart";
-import { FormControlLabel, Switch } from "@mui/material";
+import { Switch } from "@mui/material";
+import { ALLE_IDS, ZONE_NAMES } from "./CenterMap";
 
 const API = "http://localhost:8000/api";
 
@@ -37,7 +38,6 @@ const TEXTE = {
   },
 };
 
-
 export const CenterFullData = ({ filter }) => {
   const [rows, setRows] = useState([]);
   const [spec, setSpec] = useState(null);
@@ -53,6 +53,15 @@ export const CenterFullData = ({ filter }) => {
   const datasetName = topic === "age" ? "age_data" : "fulldata";
   const zoneRequired = topic === "age" || topic === "direction";
 
+  const zoneText =
+    filter.zones.length === ALLE_IDS.length
+      ? "alle"
+      : filter.zones.map((z) => ZONE_NAMES[z]).join(", ");
+
+  const selection = [];
+  if (topic !== "weather") selection.push(`Ausgewählte Zonen: ${zoneText}`);
+  if (topic === "age") selection.push(`Darstellung: ${showCount ? "Anzahl" : "Anteil"}`);
+  
   useEffect(() => {
     if (zoneRequired && filter.zones.length === 0) {
     setRows([]);
@@ -135,7 +144,9 @@ export const CenterFullData = ({ filter }) => {
 
         {zoneRequired && filter.zones.length === 0 ? (
           <p className="zone-prompt">Bitte Zone auswählen!</p>) : spec && rows.length > 0 ? (
-          <VegaChart key={topic} spec={spec} data={rows} name={datasetName} displayMode={topic === "age" ? displayMode : undefined}
+          <VegaChart key={topic} spec={spec} data={rows} name={datasetName}
+            displayMode={topic === "age" ? displayMode : undefined}
+            fileName={`passanten-${topic}`} title={text.title} selection={selection}
           />) : null}
       </div>
     </div>

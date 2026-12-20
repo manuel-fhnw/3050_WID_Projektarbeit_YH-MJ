@@ -181,7 +181,7 @@ def spec_age():
             as_=["metric", "value"],
         )
         .transform_calculate(
-            group="indexof(['adult_count', 'adult_share'], datum.metric) >= 0 ? 'adult' : 'child'",
+            group="indexof(['adult_count', 'adult_share'], datum.metric) >= 0 ? 'Erwachsene' : 'Kinder'",
             mode="indexof(['adult_count', 'child_count'], datum.metric) >= 0 ? 'number' : 'percentage'",
         )
         .transform_filter("datum.mode === display_mode")
