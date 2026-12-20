@@ -125,29 +125,29 @@ a {
   margin-bottom: 0;
 }
 
-.themen-auswahl .MuiFormControlLabel-root {
+.topic-selection .MuiFormControlLabel-root {
   align-items: flex-start;
 }
 
-.themen-auswahl .MuiRadio-root {
+.topic-selection .MuiRadio-root {
   padding-top: 0;
   padding-bottom: 0;
 }
-.zonenauswahl {
+.zone-selection {
   transition: opacity 0.2s, filter 0.2s;
 }
 
-.zonenauswahl.deaktiviert {
+.zone-selection.deaktiviert {
   opacity: 0.4;
   filter: grayscale(1);
 }
 
-.zonenauswahl.deaktiviert,
-.zonenauswahl.deaktiviert * {
+.zone-selection.deaktiviert,
+.zone-selection.deaktiviert * {
   pointer-events: none !important;
 }
 
-.hinweis {
+.note {
   font-size: 0.9rem;
   color: #777;
   margin-top: 0.5rem;
@@ -206,13 +206,13 @@ footer {
   position: relative;
 }
 
-.leaflet-tooltip.zonen-label {
+.leaflet-tooltip.zone-label {
   font-size: 10px;
   padding: 1px 4px;
   border-radius: 1px;
 }
 
-.leaflet-tooltip.zonen-label--active {
+.leaflet-tooltip.zone-label--active {
   color: var(--accent);
   font-weight: 600;
 }

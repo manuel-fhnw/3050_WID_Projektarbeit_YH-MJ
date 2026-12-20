@@ -6,10 +6,10 @@ const API = "http://localhost:8000/api";
 
 const TEXTE = {
   age: {
-    titel: "Unterschied Erwachsene / Kinder",
-    frage:
+    title: "Unterschied Erwachsene / Kinder",
+    question:
       "Wie unterscheidet sich die Anteil oder Anzahl erwachsener und minderjähriger Passanten?",
-    beschreibung:
+    description:
       "Das Diagramm zeigt pro Jahr, wie sich der Anteil zwischen erwachsenen und " +
       "minderjährigen Passanten verändert hat. Dabei wird jede Zone in einem separaten " +
       "Diagramm dargestellt. Die Auswahl der Zonen kann über die Sidebar gesteuert werden. " +
@@ -17,18 +17,18 @@ const TEXTE = {
       "Anzahl Passanten gewechselt werden.",
   },
   direction: {
-    titel: "Gehrichtung",
-    frage: "In welche Richtung bewegen sich die Passanten?",
-    beschreibung:
+    title: "Gehrichtung",
+    question: "In welche Richtung bewegen sich die Passanten?",
+    description:
       "Das Diagramm zeigt, wie viele Passanten pro Stunde durchschnittlich Richtung " +
       "Hauptbahnhof (orange, nach oben) und Richtung Bürkliplatz (blau, nach unten) " +
       "gehen. Unten lassen sich einzelne oder mehrere Wochentage anklicken, ein " +
       "Doppelklick auf einen Balken zeigt wieder alle Tage.",
   },
   weather: {
-    titel: "Durchschnitt der Passanten pro Wetterbedingung",
-    frage: "Wie oft tritt welche Wetterbedingung in den einzelnen Monaten auf?",
-    beschreibung:
+    title: "Durchschnitt der Passanten pro Wetterbedingung",
+    question: "Wie oft tritt welche Wetterbedingung in den einzelnen Monaten auf?",
+    description:
       "Das Diagramm zeigt pro Monat, wie viele Stunden pro Tag durchschnittlich " +
       "welche Wetterbedingung herrschte. Mit einem Klick auf die Legende oder einen " +
       "Punkt lässt sich eine Wetterbedingung hervorheben; ein Klick auf eine leere " +
@@ -46,13 +46,19 @@ export const CenterFullData = ({ filter }) => {
   const [showShare, setShowShare] = useState(false);
 
   const [showCount, setShowCount] = useState(false);
-  const displayMode = showCount ? "Anzahl" : "Anteil";
+  const displayMode = showCount ? "number" : "percentage";
 
   const topic = filter.topics?.[0] ?? "age";
   const text = TEXTE[topic];
   const datasetName = topic === "age" ? "age_data" : "fulldata";
+  const zoneRequired = topic === "age" || topic === "direction";
 
   useEffect(() => {
+    if (zoneRequired && filter.zones.length === 0) {
+    setRows([]);
+    return;
+    }
+  
     const params = new URLSearchParams();
     filter.days.forEach((day) => params.append("days", day));
     filter.zones.forEach((zone) => params.append("zones", String(zone)));
@@ -99,14 +105,14 @@ export const CenterFullData = ({ filter }) => {
       <h2>Ganzer Datensatz</h2>
 
       {text && (
-        <div className="beschreibung">
-          <h3>{text.titel}</h3>
-          {text.frage && (
+        <div className="description">
+          <h3>{text.title}</h3>
+          {text.question && (
             <p>
-              <em>{text.frage}</em>
+              <em>{text.question}</em>
             </p>
           )}
-          <p>{text.beschreibung}</p>
+          <p>{text.description}</p>
         </div>
       )}
 
@@ -127,11 +133,10 @@ export const CenterFullData = ({ filter }) => {
           </div>
         )}
 
-        {topic === "age" && filter.zones.length === 0 ? (
-          <p className="zone-prompt">Bitte Zone auswählen!</p>) : spec?.status === "ok" ? (
-          <p>Spec-API erreichbar: {spec.topic}</p>) : spec && rows.length > 0 ? (
-          <VegaChart key={topic} spec={spec} data={rows} name={datasetName} displayMode={topic === "age" ? displayMode : undefined}/>
-        ) : null}
+        {zoneRequired && filter.zones.length === 0 ? (
+          <p className="zone-prompt">Bitte Zone auswählen!</p>) : spec && rows.length > 0 ? (
+          <VegaChart key={topic} spec={spec} data={rows} name={datasetName} displayMode={topic === "age" ? displayMode : undefined}
+          />) : null}
       </div>
     </div>
   );

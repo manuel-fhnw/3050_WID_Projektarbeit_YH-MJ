@@ -9,7 +9,16 @@ export const CenterQuestion = ({ filter }) => {
   const [dataError, setDataError] = useState("");
   const [specError, setSpecError] = useState("");
 
+  const noZones = filter.zones.length === 0;
+  const noDays = filter.days.length === 0;
+
   useEffect(() => {
+    if (filter.zones.length === 0 || filter.days.length === 0) {
+    setRows([]);
+    setDataError("");
+    return;
+    }
+    
     const params = new URLSearchParams();
 
     filter.days.forEach((day) => params.append("days", day));
@@ -52,7 +61,7 @@ export const CenterQuestion = ({ filter }) => {
 
   return (
     <div className="center">
-      <selection className="question-text">
+      <section className="question-text">
       <h2>Fragestellung</h2>
       <p>In dieser Porjektarbeit wird folgende Fragestellung behandelt:</p>
       <h5>
@@ -65,14 +74,16 @@ export const CenterQuestion = ({ filter }) => {
         Anzahl Passanten verändert werden. Die verschiedenen Zonen und
         Wochentage können ein- und/oder ausgeschaltet werden.
       </p>
-      </selection>
+      </section>
 
       <div className="charts">
         {(dataError || specError) && (<p role="alert">API-Fehler: {dataError || specError}</p>)}
 
-        {filter.zones.length === 0 ? (<p className="zone-prompt">Bitte Zone auswählen!</p>) : spec?.status === "ok" ? (
-          <p>Spec-API erreichbar: {spec.topic}</p>) : spec && rows.length > 0 ? (
-        <VegaChart spec={spec} data={rows} name="passanten" />) : null}
+        {noZones && <p className="zone-prompt">Bitte Zone auswählen!</p>}
+        {noDays && <p className="zone-prompt">Bitte einen Wochentag auswählen!</p>}
+
+        {!noZones && !noDays && spec && rows.length > 0 && (
+        <VegaChart spec={spec} data={rows} name="pedestrians" />)}
       </div>
     </div>
   );

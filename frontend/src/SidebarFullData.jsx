@@ -11,7 +11,7 @@ export const TOPIC = [
 export const SidebarFullData = ({ filter, setFilter }) => {
   const [topic, setTopic] = React.useState(TOPIC[0].key);
 
-  const zonenAus = topic === "weather";
+  const zonesOff = topic === "weather";
 
   const handleChangeTopic = (event) => {
     setTopic(event.target.value);
@@ -28,7 +28,7 @@ export const SidebarFullData = ({ filter, setFilter }) => {
     <aside className="sidebar">
       <h2>Filter</h2>
 
-      <div className="filter-box themen-auswahl">
+      <div className="filter-box topic-selection">
         <Typography className="filter-title">Themenauswahl</Typography>
 
         {TOPIC.map((t) => (
@@ -53,8 +53,8 @@ export const SidebarFullData = ({ filter, setFilter }) => {
       <br />
 
       <div
-        className={`zonenauswahl ${zonenAus ? "deaktiviert" : ""}`}
-        aria-disabled={zonenAus}
+        className={`zone-selection ${zonesOff ? "deaktiviert" : ""}`}
+        aria-disabled={zonesOff}
       >
         <div
           style={{
@@ -79,7 +79,7 @@ export const SidebarFullData = ({ filter, setFilter }) => {
         />
       </div>
 
-      {zonenAus && (
+      {zonesOff && (
         <p className="hinweis">
           Die Wetterdaten gelten für die ganze Bahnhofstrasse. Die Zonenauswahl
           hat hier keinen Einfluss.
