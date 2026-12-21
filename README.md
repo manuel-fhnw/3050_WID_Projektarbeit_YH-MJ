@@ -1,19 +1,74 @@
-# React + Vite
+# Passantenfrequenzen an der Bahnhofstrasse, Zürich
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Projektarbeit im Modul 3050 Webprogrammierung und interaktive Datenvisualisierung (FHNW, Institut Geomatik).
 
-Currently, two official plugins are available:
+Autoren: Yannik Hausherr und Manuel Jermann  
+Zeitraum: HS26
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Fragestellung
 
-## React Compiler
+Wie verändert sich die durchschnittliche Passantenanzahl über die einzelnen Jahre?
+Die App beantwortet die Frage mit einem Punkt- und einem Balkendiagramm. Das Punktdiagramm zeigt den Tagesverlauf pro Jahr. Das Balkendiagramm zeigt die Summe der Passanten pro Jahr.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## Exploration des ganzen Datensatzes
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+Auf der Seite «Ganzer Datensatz» können drei Themen erkundet werden:
 
-## Expanding the ESLint configuration
+- **Erwachsene / Kinder:** Anteil oder Anzahl pro Jahr und Messgebiet
+- **Gehrichtung:** Passanten pro Stunde Richtung Hauptbahnhof bzw. Bürkliplatz, filterbar nach Wochentag
+- **Wetter:** Wetterbedingungen im Jahresverlauf
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Interaktionsmöglichkeiten
+
+Filter (in Sidebar), Brush, Klick, Zusatzinformationen über Tooltip
+
+## Applikation starten
+
+Backend und Frontend laufen als zwei getrennte Prozesse (zwei Terminals).
+
+**Voraussetzungen**
+
+- Python 3.11 oder neuer
+- Node.js 20.19 oder neuer (inkl. npm)
+
+**Terminal 1: Backend**
+
+```bash
+cd backend
+pip install -r requirements.txt
+python -m uvicorn main:app --reload
+```
+
+Das Backend läuft auf http://localhost:8000, die API-Dokumentation steht unter http://localhost:8000/docs.
+
+**Terminal 2: Frontend**
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Die App läuft auf http://localhost:5173
+
+> Das Backend erlaubt per CORS nur Port 5173, das Frontend erwartet das Backend auf Port 8000.
+
+## Verwendete Bibliotheken
+
+| Bereich  | Bibliotheken                                            |
+| -------- | ------------------------------------------------------- |
+| Frontend | React, Vite, MUI, CSS, React-Leaflet, Vega / Vega-Embed |
+| Backend  | Python, FastAPI, Pandas, Altair                         |
+
+## Projektstruktur
+
+```
+backend/    FastAPI-Server, Datenaufbereitung, Diagramm-Specs, data/Gesamtdatensatz.csv
+frontend/   React-App (Header, Sidebar (Question, FullData), Center (Home, Question, FullData, Map), Grafik (VegaChart.jsx), Footer, Impressum)
+```
+
+## Hinweise zu den Daten
+
+- Zeitstempel werden in die Zeitzone Europe/Zurich umgerechnet.
+- Quelle: Stadt Zürich, Open Data Portal ([Passantenfrequenzen an der Bahnhofstrasse](https://data.stadt-zuerich.ch/dataset/hystreet_fussgaengerfrequenzen)).
+- Kartenhintergrund: © swisstopo
