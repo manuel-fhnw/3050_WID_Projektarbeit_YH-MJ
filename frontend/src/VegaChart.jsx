@@ -59,9 +59,6 @@ export const VegaChart = ({ spec, data, name, displayMode, fileName = "diagramm"
     }
   }, [displayMode]);
 
-  // ---------------------------------------------------------------------------
-  // Download Grafik
-  // ---------------------------------------------------------------------------
   const handleDownload = async () => {
     if (!view.current) return;
 
@@ -76,6 +73,7 @@ export const VegaChart = ({ spec, data, name, displayMode, fileName = "diagramm"
       `${weight} ${size}px Roboto, Helvetica, Arial, sans-serif`;
     const maxWidth = chart.width;
 
+    // Text umbrechen, damit lange Zeilen nicht abgeschnitten werden
     const measure = document.createElement("canvas").getContext("2d");
     measure.font = font(lineSize);
     const wrap = (text) => {
