@@ -9,9 +9,6 @@ const zurich = [47.3725, 8.5392];
 const zoom = 15;
 
 export const ALLE_IDS = areas.features.map((f) => f.properties.hystreet_location_id,);
-export const ZONE_NAMES = Object.fromEntries(
-  areas.features.map((f) => [f.properties.hystreet_location_id, f.properties.name]),
-);
 
 const HomeButton = () => {
   const map = useMap();

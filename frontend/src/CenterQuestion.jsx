@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { VegaChart } from "./VegaChart";
-import { ALLE_IDS, ZONE_NAMES } from "./CenterMap";
 
 const API = "http://localhost:8000/api";
 
@@ -12,10 +11,6 @@ export const CenterQuestion = ({ filter }) => {
 
   const noZones = filter.zones.length === 0;
   const noDays = filter.days.length === 0;
-
-  const zoneText = filter.zones.length === ALLE_IDS.length
-    ? "alle" : filter.zones.map((z) => ZONE_NAMES[z]).join(", ");
-  const dayText = filter.days.length === 7 ? "alle" : filter.days.join(", ");
 
   useEffect(() => {
     if (filter.zones.length === 0 || filter.days.length === 0) {
@@ -88,9 +83,7 @@ export const CenterQuestion = ({ filter }) => {
         {noDays && <p className="zone-prompt">Bitte einen Wochentag auswählen!</p>}
 
         {!noZones && !noDays && spec && rows.length > 0 && (
-        <VegaChart spec={spec} data={rows} name="pedestrians" fileName="passanten-fragestellung"
-            title="Wie verändert sich die durchschnittliche Passantenanzahl über die einzelnen Jahre?"
-            selection={[`Ausgewählte Zonen: ${zoneText}`, `Ausgewählte Wochentage: ${dayText}`]}/>)}
+        <VegaChart spec={spec} data={rows} name="pedestrians" />)}
       </div>
     </div>
   );
