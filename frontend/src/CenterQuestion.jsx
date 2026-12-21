@@ -12,6 +12,7 @@ export const CenterQuestion = ({ filter }) => {
   const noZones = filter.zones.length === 0;
   const noDays = filter.days.length === 0;
 
+  // Daten laden: wird bei Änderung von Tagen oder Zonen neu ausgeführt
   useEffect(() => {
     if (filter.zones.length === 0 || filter.days.length === 0) {
     setRows([]);
@@ -43,6 +44,7 @@ export const CenterQuestion = ({ filter }) => {
     return () => controller.abort();
   }, [filter.days, filter.zones]);
 
+  // Vega-Spezifikation vom Backend laden: nur einmal beim ersten Rendern
   useEffect(() => {
     const controller = new AbortController();
 

@@ -1,4 +1,4 @@
-import * as React from "react";
+import { useEffect, useState } from "react";
 import { Typography, Radio, FormControlLabel, Button } from "@mui/material";
 import { CenterMap, ALLE_IDS } from "./CenterMap";
 
@@ -9,7 +9,7 @@ export const TOPIC = [
 ];
 
 export const SidebarFullData = ({ filter, setFilter }) => {
-  const [topic, setTopic] = React.useState(TOPIC[0].key);
+  const [topic, setTopic] = useState(TOPIC[0].key);
 
   const zonesOff = topic === "weather";
 
@@ -17,7 +17,7 @@ export const SidebarFullData = ({ filter, setFilter }) => {
     setTopic(event.target.value);
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     setFilter((prev) => ({
       ...prev,
       topics: [topic],

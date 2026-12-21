@@ -53,6 +53,7 @@ export const CenterFullData = ({ filter }) => {
   const datasetName = topic === "age" ? "age_data" : "fulldata";
   const zoneRequired = topic === "age" || topic === "direction";
 
+  // Daten laden: wird bei Änderung von Zonen oder Thema neu ausgeführt
   useEffect(() => {
     if (zoneRequired && filter.zones.length === 0) {
     setRows([]);
@@ -60,7 +61,6 @@ export const CenterFullData = ({ filter }) => {
     }
   
     const params = new URLSearchParams();
-    filter.days.forEach((day) => params.append("days", day));
     filter.zones.forEach((zone) => params.append("zones", String(zone)));
 
     const query = params.toString();
@@ -80,8 +80,9 @@ export const CenterFullData = ({ filter }) => {
       });
 
     return () => controller.abort();
-  }, [filter.days, filter.zones, topic]);
+  }, [filter.zones, topic]);
 
+  // Vega-Spezifikation vom Backend laden: nur neu, wenn sich das Thema ändert
   useEffect(() => {
     const controller = new AbortController();
 
